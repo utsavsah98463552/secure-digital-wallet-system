@@ -38,6 +38,10 @@ class Config:
     # Week 5: Wallet limits
     MAX_DEPOSIT_AMOUNT = '10000.00'
 
+    # Week 6: Transfer limits
+    MAX_TRANSFER_AMOUNT = '5000.00'
+    MAX_NOTE_LENGTH = 255
+
     @staticmethod
     def init_app(app):
         pass

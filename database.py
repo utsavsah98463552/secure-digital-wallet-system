@@ -24,6 +24,27 @@ class Database:
         finally:
             conn.close()
 
+    @contextmanager
+    def transaction(self):
+        """Exclusive-write transaction for financial operations (Week 6).
+
+        `BEGIN IMMEDIATE` takes SQLite's RESERVED lock before the first read, so
+        two concurrent transfers cannot both read a balance and then both debit it.
+        Competing writers wait up to `timeout` seconds instead of failing at once.
+        """
+        conn = sqlite3.connect(self.db_path, timeout=10)
+        conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA foreign_keys = ON;")
+        try:
+            conn.execute("BEGIN IMMEDIATE")
+            yield conn
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
+
     def init_db(self):
         """Initializes database schema, relational tables, and foreign-key indexes."""
         with self.get_connection() as conn:

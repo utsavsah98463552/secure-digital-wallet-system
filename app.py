@@ -6,6 +6,7 @@ from database import Database
 from services.encryption_service import EncryptionService
 from services.auth_service import AuthService
 from services.wallet_service import WalletService
+from services.transaction_service import TransactionService
 
 def create_app(config_name='development'):
     """Application factory for the Secure Digital Wallet System."""
@@ -34,13 +35,21 @@ def create_app(config_name='development'):
         wallet_service=app.wallet_service,
     )
 
+    # Peer-to-Peer Transfer Engine (Week 6)
+    app.transaction_service = TransactionService(
+        db,
+        encryption_service,
+        max_transfer=app.config['MAX_TRANSFER_AMOUNT'],
+        max_note_length=app.config['MAX_NOTE_LENGTH'],
+    )
+
     @app.route('/')
     def index():
         return jsonify({
             "system": "Secure Digital Wallet System",
             "status": "online",
-            "phase": "Week 5: Wallet Core & Balance Management Initialized",
-            "version": "0.5.0",
+            "phase": "Week 6: Peer-to-Peer Transfer Engine Initialized",
+            "version": "0.6.0",
             "environment": config_name
         }), 200
 
@@ -83,7 +92,7 @@ def create_app(config_name='development'):
 if __name__ == '__main__':
     app = create_app('development')
     print("=" * 60)
-    print("Secure Digital Wallet System — Week 5 Wallet Core")
+    print("Secure Digital Wallet System — Week 6 Transfer Engine")
     print("=" * 60)
     print("Server starting on http://127.0.0.1:5000")
     print("Press CTRL+C to quit")
