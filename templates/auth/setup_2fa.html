@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Set up two-factor authentication{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-6">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h1 class="h4">Account created, {{ user.username }}</h1>
+        <p class="text-muted">Every sign-in needs a 6-digit code from an authenticator app
+          (Google Authenticator, Microsoft Authenticator or Authy). Set it up now.</p>
+        <div class="alert alert-warning small" role="alert">
+          <strong>This setup key is shown only once.</strong> If you leave this page without
+          adding it to your authenticator, you will not be able to sign in.
+        </div>
+        <ol class="small">
+          <li>Open your authenticator app and choose <em>Add account</em>.</li>
+          <li>Scan the QR code, or type in the setup key.</li>
+          <li>Sign in with your username, password and the 6-digit code.</li>
+        </ol>
+        <div class="text-center my-4">
+          <div id="qrcode" class="d-inline-block p-3 bg-white border rounded"
+               data-uri="{{ provisioning_uri }}" role="img"
+               aria-label="QR code for authenticator enrolment"></div>
+        </div>
+        <label class="form-label small fw-semibold" for="otp-secret">Setup key</label>
+        <input id="otp-secret" class="form-control font-monospace text-center mb-4" readonly
+               value="{{ otp_secret }}">
+        <a href="{{ url_for('auth.login') }}" class="btn btn-wallet w-100">I have added it, continue to sign in</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"
+        integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU"
+        crossorigin="anonymous"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% endblock %}

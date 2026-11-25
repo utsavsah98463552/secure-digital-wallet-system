@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="card balance-card text-white shadow-sm h-100">
+      <div class="card-body p-4 d-flex flex-column">
+        <p class="text-uppercase small opacity-75 mb-1">Available balance</p>
+        <p class="display-5 fw-semibold mb-4" data-testid="balance">{{ wallet.balance | money }}</p>
+        <div class="mt-auto d-flex gap-2">
+          <a href="{{ url_for('wallet.deposit') }}" class="btn btn-light">Add funds</a>
+          <a href="{{ url_for('transactions.send') }}" class="btn btn-outline-light">Send money</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="row g-3 h-100">
+      <div class="col-sm-4">
+        <div class="card stat-card shadow-sm h-100"><div class="card-body">
+          <p class="small text-muted mb-1">Total deposited</p>
+          <p class="h5 mb-0">{{ summary.deposited | money }}</p>
+        </div></div>
+      </div>
+      <div class="col-sm-4">
+        <div class="card stat-card shadow-sm h-100"><div class="card-body">
+          <p class="small text-muted mb-1">Total received</p>
+          <p class="h5 mb-0 text-success">{{ summary.received | money }}</p>
+        </div></div>
+      </div>
+      <div class="col-sm-4">
+        <div class="card stat-card shadow-sm h-100"><div class="card-body">
+          <p class="small text-muted mb-1">Total sent</p>
+          <p class="h5 mb-0 text-danger">{{ summary.sent | money }}</p>
+        </div></div>
+      </div>
+      <div class="col-12">
+        <div class="card shadow-sm h-100"><div class="card-body small text-muted">
+          <strong class="text-body">Security status:</strong>
+          two-factor authentication active · transaction notes encrypted at rest ·
+          session expires after 30 minutes of inactivity.
+        </div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card shadow-sm mt-4">
+  <div class="card-header bg-transparent d-flex justify-content-between align-items-center">
+    <h2 class="h6 mb-0">Recent activity</h2>
+    <a href="{{ url_for('transactions.history') }}" class="small">View all</a>
+  </div>
+  {% with transactions = recent %}{% include 'transactions/_table.html' %}{% endwith %}
+</div>
+{% endblock %}

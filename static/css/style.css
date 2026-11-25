@@ -1,0 +1,46 @@
+:root {
+  --wallet-primary: #1f4e79;
+  --wallet-primary-dark: #163a5a;
+  --wallet-accent: #2e8b57;
+}
+
+body { background-color: #f5f7fa; }
+
+.bg-wallet { background-color: var(--wallet-primary); }
+.text-wallet { color: var(--wallet-primary); }
+.brand-mark { color: #8fd3b0; }
+
+.btn-wallet {
+  background-color: var(--wallet-primary);
+  border-color: var(--wallet-primary);
+  color: #fff;
+}
+.btn-wallet:hover,
+.btn-wallet:focus {
+  background-color: var(--wallet-primary-dark);
+  border-color: var(--wallet-primary-dark);
+  color: #fff;
+}
+
+.card { border: 0; border-radius: 0.75rem; }
+
+.balance-card {
+  background: linear-gradient(135deg, var(--wallet-primary) 0%, var(--wallet-accent) 100%);
+}
+
+.step-label {
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--wallet-accent);
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.otp-input { letter-spacing: 0.5em; }
+
+.badge-deposit  { background-color: #e7f1fb; color: var(--wallet-primary); }
+.badge-received { background-color: #e6f4ec; color: #1e6b41; }
+.badge-sent     { background-color: #fbeaea; color: #9b2c2c; }
+
+#qrcode img, #qrcode canvas { margin: 0 auto; }

@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Add funds{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6 col-lg-5">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h1 class="h4 mb-1">Add funds</h1>
+        <p class="text-muted small mb-4">Simulated payment gateway: no real money is charged.</p>
+        <form method="post" novalidate>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-4">
+            <label for="amount" class="form-label">Amount</label>
+            <input type="text" class="form-control form-control-lg" id="amount" name="amount"
+                   value="{{ amount }}" inputmode="decimal" placeholder="0.00" required autofocus>
+            <div class="form-text">Between 0.01 and {{ max_amount }} per deposit, up to two decimal places.</div>
+          </div>
+          <button type="submit" class="btn btn-wallet w-100">Add funds</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

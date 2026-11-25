@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Create account{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7 col-lg-5">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h1 class="h4 mb-1">Create your wallet</h1>
+        <p class="text-muted small mb-4">Two-factor authentication is set up in the next step.</p>
+        <form method="post" novalidate>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label for="username" class="form-label">Username</label>
+            <input type="text" class="form-control" id="username" name="username"
+                   value="{{ form.username }}" required minlength="3" maxlength="30"
+                   pattern="[A-Za-z0-9_]{3,30}" autocomplete="username" autofocus>
+            <div class="form-text">3–30 characters: letters, digits or underscore.</div>
+          </div>
+          <div class="mb-3">
+            <label for="email" class="form-label">Email</label>
+            <input type="email" class="form-control" id="email" name="email"
+                   value="{{ form.email }}" required maxlength="254" autocomplete="email">
+          </div>
+          <div class="mb-3">
+            <label for="password" class="form-label">Password</label>
+            <input type="password" class="form-control" id="password" name="password"
+                   required minlength="8" autocomplete="new-password">
+            <div class="form-text">At least 8 characters with a letter and a digit.</div>
+          </div>
+          <div class="mb-4">
+            <label for="confirm_password" class="form-label">Confirm password</label>
+            <input type="password" class="form-control" id="confirm_password"
+                   name="confirm_password" required minlength="8" autocomplete="new-password">
+          </div>
+          <button type="submit" class="btn btn-wallet w-100">Create account</button>
+        </form>
+        <p class="small text-center mt-3 mb-0">Already registered? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

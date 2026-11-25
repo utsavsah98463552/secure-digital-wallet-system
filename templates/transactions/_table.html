@@ -1,0 +1,31 @@
+{% if transactions %}
+<div class="table-responsive">
+  <table class="table table-hover align-middle mb-0">
+    <thead class="table-light small text-uppercase">
+      <tr>
+        <th scope="col">Date (UTC)</th>
+        <th scope="col">Type</th>
+        <th scope="col">Counterparty</th>
+        <th scope="col">Note</th>
+        <th scope="col" class="text-end">Amount</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for tx in transactions %}
+      {% set direction = tx.direction_for(g.user.id) %}
+      <tr>
+        <td class="small text-nowrap">{{ tx.timestamp }}</td>
+        <td><span class="badge badge-{{ direction }}">{{ direction | capitalize }}</span></td>
+        <td>{{ tx.counterparty_for(g.user.id) or '—' }}</td>
+        <td class="small text-break">{{ tx.note or '' }}</td>
+        <td class="text-end font-monospace {% if direction == 'sent' %}text-danger{% else %}text-success{% endif %}">
+          {% if direction == 'sent' %}−{% else %}+{% endif %}{{ tx.amount | money }}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card-body text-center text-muted small py-5">No transactions yet.</div>
+{% endif %}

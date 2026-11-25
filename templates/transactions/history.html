@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Transaction history{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="h4 mb-0">Transaction history</h1>
+  <a href="{{ url_for('transactions.send') }}" class="btn btn-wallet btn-sm">Send money</a>
+</div>
+<div class="card shadow-sm">
+  {% include 'transactions/_table.html' %}
+</div>
+<p class="small text-muted mt-2">Showing your most recent {{ transactions | length }} transactions. Notes are decrypted only for the sender and the recipient.</p>
+{% endblock %}

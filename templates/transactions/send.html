@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Send money{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7 col-lg-5">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h1 class="h4 mb-1">Send money</h1>
+        <p class="text-muted small mb-4">Available balance: <strong>{{ balance | money }}</strong></p>
+        <form method="post" novalidate>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label for="recipient" class="form-label">Recipient username</label>
+            <input type="text" class="form-control" id="recipient" name="recipient"
+                   value="{{ form.recipient }}" required maxlength="30" autocomplete="off" autofocus>
+          </div>
+          <div class="mb-3">
+            <label for="amount" class="form-label">Amount</label>
+            <input type="text" class="form-control" id="amount" name="amount"
+                   value="{{ form.amount }}" inputmode="decimal" placeholder="0.00" required>
+            <div class="form-text">Maximum {{ max_amount }} per transfer.</div>
+          </div>
+          <div class="mb-4">
+            <label for="note" class="form-label">Private note <span class="text-muted">(optional)</span></label>
+            <textarea class="form-control" id="note" name="note" rows="2"
+                      maxlength="{{ max_note }}">{{ form.note }}</textarea>
+            <div class="form-text">Encrypted before storage. Only you and the recipient can read it.</div>
+          </div>
+          <button type="submit" class="btn btn-wallet w-100">Send</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

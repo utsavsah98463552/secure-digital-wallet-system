@@ -1,18 +1,26 @@
-import os
-import sys
-from flask import Flask, jsonify
+from flask import Flask, g, jsonify, redirect, render_template, url_for
 from config import config
 from database import Database
 from services.encryption_service import EncryptionService
 from services.auth_service import AuthService
 from services.wallet_service import WalletService
 from services.transaction_service import TransactionService
+from routes import register_routes
 
-def create_app(config_name='development'):
-    """Application factory for the Secure Digital Wallet System."""
+VERSION = '0.7.0'
+PHASE = 'Week 7: Presentation Layer & Web Interface'
+
+
+def create_app(config_name='development', config_overrides=None):
+    """Application factory for the Secure Digital Wallet System.
+
+    `config_overrides` lets tests inject values (e.g. a temporary DATABASE_PATH).
+    """
     app = Flask(__name__)
     app.config.from_object(config[config_name])
     config[config_name].init_app(app)
+    if config_overrides:
+        app.config.update(config_overrides)
 
     # Persistence Layer (Week 2)
     db = Database(app.config['DATABASE_PATH'])
@@ -43,13 +51,26 @@ def create_app(config_name='development'):
         max_note_length=app.config['MAX_NOTE_LENGTH'],
     )
 
+    # Presentation Layer (Week 7)
+    register_routes(app)
+
+    @app.template_filter('money')
+    def money(value):
+        return f'{value:,.2f}'
+
     @app.route('/')
     def index():
+        if g.get('user'):
+            return redirect(url_for('wallet.dashboard'))
+        return redirect(url_for('auth.login'))
+
+    @app.route('/api/status')
+    def status():
         return jsonify({
             "system": "Secure Digital Wallet System",
             "status": "online",
-            "phase": "Week 6: Peer-to-Peer Transfer Engine Initialized",
-            "version": "0.6.0",
+            "phase": PHASE,
+            "version": VERSION,
             "environment": config_name
         }), 200
 
@@ -59,16 +80,16 @@ def create_app(config_name='development'):
         try:
             db.execute_query("SELECT 1")
             db_status = "connected"
-        except Exception as e:
-            db_status = f"error: {str(e)}"
+        except Exception:
+            db_status = "error"
 
         # Verify encryption subsystem
         try:
             sample_cipher = encryption_service.encrypt("health_check_payload")
             decrypted = encryption_service.decrypt(sample_cipher)
             crypto_status = "operational" if decrypted == "health_check_payload" else "validation_failed"
-        except Exception as e:
-            crypto_status = f"error: {str(e)}"
+        except Exception:
+            crypto_status = "error"
 
         return jsonify({
             "status": "healthy",
@@ -87,12 +108,34 @@ def create_app(config_name='development'):
             }
         }), 200
 
+    def render_error(code, title, message):
+        return render_template('errors/error.html', code=code, title=title,
+                               message=message), code
+
+    @app.errorhandler(400)
+    def bad_request(error):
+        return render_error(400, 'Bad Request', error.description)
+
+    @app.errorhandler(404)
+    def not_found(error):
+        return render_error(404, 'Page Not Found', 'The page you requested does not exist.')
+
+    @app.errorhandler(405)
+    def method_not_allowed(error):
+        return render_error(405, 'Method Not Allowed', 'This action is not permitted here.')
+
+    @app.errorhandler(500)
+    def server_error(error):
+        # Never expose stack traces or internal messages to the client.
+        return render_error(500, 'Server Error', 'Something went wrong. Please try again.')
+
     return app
+
 
 if __name__ == '__main__':
     app = create_app('development')
     print("=" * 60)
-    print("Secure Digital Wallet System — Week 6 Transfer Engine")
+    print(f"Secure Digital Wallet System v{VERSION} — {PHASE}")
     print("=" * 60)
     print("Server starting on http://127.0.0.1:5000")
     print("Press CTRL+C to quit")
