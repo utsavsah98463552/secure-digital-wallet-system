@@ -4,11 +4,13 @@ from flask import Flask, jsonify
 from config import config
 from database import Database
 from services.encryption_service import EncryptionService
+from services.auth_service import AuthService
 
 def create_app(config_name='development'):
     """Application factory for the Secure Digital Wallet System."""
     app = Flask(__name__)
     app.config.from_object(config[config_name])
+    config[config_name].init_app(app)
 
     # Persistence Layer (Week 2)
     db = Database(app.config['DATABASE_PATH'])
@@ -18,13 +20,22 @@ def create_app(config_name='development'):
     encryption_service = EncryptionService(app.config['ENCRYPTION_KEY'])
     app.encryption_service = encryption_service
 
+    # Authentication & 2FA Service (Week 4)
+    app.auth_service = AuthService(
+        db,
+        encryption_service,
+        issuer=app.config['TOTP_ISSUER'],
+        bcrypt_rounds=app.config['BCRYPT_LOG_ROUNDS'],
+        totp_valid_window=app.config['TOTP_VALID_WINDOW'],
+    )
+
     @app.route('/')
     def index():
         return jsonify({
             "system": "Secure Digital Wallet System",
             "status": "online",
-            "phase": "Week 3: Security & Cryptography Subsystem Initialized",
-            "version": "0.3.0",
+            "phase": "Week 4: Authentication & TOTP Two-Factor Subsystem Initialized",
+            "version": "0.4.0",
             "environment": config_name
         }), 200
 
@@ -52,6 +63,10 @@ def create_app(config_name='development'):
                 "algorithm": "Fernet (AES-128-CBC + HMAC-SHA256)",
                 "status": crypto_status
             },
+            "authentication": {
+                "password_hashing": f"bcrypt (cost {app.config['BCRYPT_LOG_ROUNDS']})",
+                "second_factor": "TOTP (RFC 6238, 30s step)"
+            },
             "security": {
                 "session_httponly": app.config['SESSION_COOKIE_HTTPONLY'],
                 "session_lifetime_sec": app.config['PERMANENT_SESSION_LIFETIME']
@@ -63,7 +78,7 @@ def create_app(config_name='development'):
 if __name__ == '__main__':
     app = create_app('development')
     print("=" * 60)
-    print("Secure Digital Wallet System — Week 3 Security Subsystem")
+    print("Secure Digital Wallet System — Week 4 Authentication & 2FA")
     print("=" * 60)
     print("Server starting on http://127.0.0.1:5000")
     print("Press CTRL+C to quit")
