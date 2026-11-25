@@ -5,6 +5,7 @@ from config import config
 from database import Database
 from services.encryption_service import EncryptionService
 from services.auth_service import AuthService
+from services.wallet_service import WalletService
 
 def create_app(config_name='development'):
     """Application factory for the Secure Digital Wallet System."""
@@ -20,13 +21,17 @@ def create_app(config_name='development'):
     encryption_service = EncryptionService(app.config['ENCRYPTION_KEY'])
     app.encryption_service = encryption_service
 
-    # Authentication & 2FA Service (Week 4)
+    # Wallet Core Service (Week 5)
+    app.wallet_service = WalletService(db, max_deposit=app.config['MAX_DEPOSIT_AMOUNT'])
+
+    # Authentication & 2FA Service (Week 4); provisions wallets on signup (Week 5)
     app.auth_service = AuthService(
         db,
         encryption_service,
         issuer=app.config['TOTP_ISSUER'],
         bcrypt_rounds=app.config['BCRYPT_LOG_ROUNDS'],
         totp_valid_window=app.config['TOTP_VALID_WINDOW'],
+        wallet_service=app.wallet_service,
     )
 
     @app.route('/')
@@ -34,8 +39,8 @@ def create_app(config_name='development'):
         return jsonify({
             "system": "Secure Digital Wallet System",
             "status": "online",
-            "phase": "Week 4: Authentication & TOTP Two-Factor Subsystem Initialized",
-            "version": "0.4.0",
+            "phase": "Week 5: Wallet Core & Balance Management Initialized",
+            "version": "0.5.0",
             "environment": config_name
         }), 200
 
@@ -78,7 +83,7 @@ def create_app(config_name='development'):
 if __name__ == '__main__':
     app = create_app('development')
     print("=" * 60)
-    print("Secure Digital Wallet System — Week 4 Authentication & 2FA")
+    print("Secure Digital Wallet System — Week 5 Wallet Core")
     print("=" * 60)
     print("Server starting on http://127.0.0.1:5000")
     print("Press CTRL+C to quit")

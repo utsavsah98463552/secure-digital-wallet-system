@@ -44,7 +44,7 @@ class Database:
                 CREATE TABLE IF NOT EXISTS wallets (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     user_id INTEGER UNIQUE NOT NULL,
-                    balance REAL DEFAULT 0.0,
+                    balance REAL NOT NULL DEFAULT 0.0 CHECK (balance >= 0),
                     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
                 )
             ''')
@@ -54,8 +54,10 @@ class Database:
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     sender_id INTEGER NOT NULL,
                     receiver_id INTEGER NOT NULL,
-                    amount REAL NOT NULL,
+                    amount REAL NOT NULL CHECK (amount > 0),
                     encrypted_note TEXT,
+                    transaction_type TEXT NOT NULL DEFAULT 'transfer'
+                        CHECK (transaction_type IN ('deposit', 'transfer')),
                     timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                     FOREIGN KEY (sender_id) REFERENCES users(id),
                     FOREIGN KEY (receiver_id) REFERENCES users(id)
@@ -65,6 +67,18 @@ class Database:
             cursor.execute('CREATE INDEX IF NOT EXISTS idx_transactions_sender ON transactions(sender_id)')
             cursor.execute('CREATE INDEX IF NOT EXISTS idx_transactions_receiver ON transactions(receiver_id)')
             cursor.execute('CREATE INDEX IF NOT EXISTS idx_wallets_user ON wallets(user_id)')
+
+            # Week 5 migration: databases created before the ledger distinguished
+            # deposits from transfers receive the new column in place.
+            self._ensure_column(cursor, 'transactions', 'transaction_type',
+                                "TEXT NOT NULL DEFAULT 'transfer'")
+
+    @staticmethod
+    def _ensure_column(cursor, table, column, definition):
+        """Add `column` to `table` if an older schema version is missing it."""
+        existing = {row[1] for row in cursor.execute(f'PRAGMA table_info({table})')}
+        if column not in existing:
+            cursor.execute(f'ALTER TABLE {table} ADD COLUMN {column} {definition}')
 
     def execute_query(self, query, params=None):
         """Executes a SELECT query safely with parameterized inputs."""

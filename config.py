@@ -35,6 +35,9 @@ class Config:
     TOTP_VALID_WINDOW = 1          # accept codes from +/- one 30-second step
     PENDING_2FA_TIMEOUT = 300      # seconds allowed between password and OTP step
 
+    # Week 5: Wallet limits
+    MAX_DEPOSIT_AMOUNT = '10000.00'
+
     @staticmethod
     def init_app(app):
         pass
