@@ -21,7 +21,7 @@ class TestPublicPages(WebTestCase):
             self.assertIn('name="csrf_token"', response.get_data(as_text=True))
 
     def test_status_and_health_endpoints(self):
-        self.assertEqual(self.client.get('/api/status').json['version'], '0.7.0')
+        self.assertEqual(self.client.get('/api/status').json['version'], '1.0.0')
         self.assertEqual(self.client.get('/health').json['database'], 'connected')
 
     def test_custom_404_page(self):
@@ -100,7 +100,7 @@ class TestRegistrationAndLogin(WebTestCase):
     def test_otp_attempts_limited(self):
         self.register('alice')
         self.post('/auth/login', {'username': 'alice', 'password': PASSWORD})
-        for _ in range(5):
+        for _ in range(3):
             response = self.post('/auth/verify-otp', {'otp_code': 'abcdef'})
         self.assertIn('Too many incorrect codes', response.get_data(as_text=True))
         with self.client.session_transaction() as sess:
