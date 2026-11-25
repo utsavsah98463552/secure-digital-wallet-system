@@ -59,7 +59,7 @@ The Secure Digital Wallet System follows a **Service Layer Architecture** to ens
 3. **Multi-Factor Authentication**: RFC 6238 Time-based One-Time Passwords (`pyotp`).
 4. **Session Security**: Enforced `HTTPOnly`, `SameSite=Lax`, and 30-minute idle expiration.
 
-## 4. Implemented Module Map (as of Week 7)
+## 4. Implemented Module Map (v1.0.0)
 
 | Layer | Module | Key Classes / Functions | Week |
 | :--- | :--- | :--- | :---: |
@@ -69,11 +69,13 @@ The Secure Digital Wallet System follows a **Service Layer Architecture** to ens
 | Service | `services/auth_service.py` | `AuthService.register / authenticate / verify_totp` | 4 |
 | Service | `services/wallet_service.py` | `WalletService`, `parse_amount()` | 5 |
 | Service | `services/transaction_service.py` | `TransactionService.transfer / get_history / get_summary` | 6 |
+| Service | `services/login_throttle.py` | `LoginThrottle` (account lockout) | 8 |
 | Domain | `models/user.py`, `models/wallet.py`, `models/transaction.py` | `User`, `Wallet`, `Transaction` (frozen dataclasses) | 4–6 |
 | Presentation | `routes/guards.py` | CSRF synchroniser token, `login_required`, `g.user` loader | 7 |
 | Presentation | `routes/auth_routes.py` | `/auth/register`, `/auth/login`, `/auth/verify-otp`, `/auth/logout` | 7 |
 | Presentation | `routes/wallet_routes.py` | `/wallet/`, `/wallet/deposit` | 7 |
 | Presentation | `routes/transaction_routes.py` | `/transactions/send`, `/transactions/history` | 7 |
+| Presentation | `routes/security_headers.py` | CSP, X-Frame-Options, nosniff, HSTS, `no-store` | 8 |
 | Views | `templates/`, `static/` | Jinja2 + Bootstrap 5.3.3 (SRI-pinned) | 7 |
 
 ## 5. HTTP Route Map

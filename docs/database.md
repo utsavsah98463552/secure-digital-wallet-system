@@ -21,6 +21,7 @@ CREATE TABLE users (
     email TEXT UNIQUE NOT NULL,
     password_hash TEXT NOT NULL,
     otp_secret TEXT NOT NULL,
+    last_otp_step INTEGER NOT NULL DEFAULT 0,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 )
 ```
@@ -30,7 +31,8 @@ CREATE TABLE users (
 - `username`: Unique username for login
 - `email`: Unique email address
 - `password_hash`: bcrypt hashed password (never plaintext)
-- `otp_secret`: Secret key for TOTP generation
+- `otp_secret`: Secret key for TOTP generation (Fernet-encrypted from Week 4)
+- `last_otp_step`: Last accepted TOTP time-step; a code is accepted only if its step is greater (replay protection, Week 8)
 - `created_at`: Account creation timestamp
 
 **Constraints:**
@@ -171,6 +173,8 @@ cursor.execute(f"SELECT * FROM users WHERE username = '{username}'")
 | 0.2 | 2 | Initial `users`, `wallets`, `transactions` + indexes | `CREATE TABLE IF NOT EXISTS` |
 | 0.5 | 5 | `transactions.transaction_type` | `ALTER TABLE ... ADD COLUMN` if missing |
 | 0.5 | 5 | `CHECK (balance >= 0)`, `CHECK (amount > 0)` | Applied to newly created databases. Delete `ewallet.db` in development to pick them up. |
+| 1.0 | 8 | `users.last_otp_step` | `ALTER TABLE ... ADD COLUMN` if missing |
+| 1.0 | 8 | `:memory:` support | Mapped to a named shared-cache in-memory URI kept alive by an anchor connection |
 
 ## Monetary Precision
 
@@ -190,6 +194,7 @@ SQLite `REAL` is an IEEE-754 double, so `0.1 + 0.2` gives `0.30000000000000004`.
 | email       | TEXT        | str         |
 | password_hash | TEXT      | str         |
 | otp_secret  | TEXT        | str         |
+| last_otp_step | INTEGER   | int         |
 | balance     | REAL        | float → `Decimal` |
 | amount      | REAL        | float → `Decimal` |
 | encrypted_note | TEXT     | str         |
