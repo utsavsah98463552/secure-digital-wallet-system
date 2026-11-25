@@ -13,7 +13,7 @@ Developed progressively across an **8-Week Software Development Lifecycle (SDLC)
 | **Week 1** | **Project Initiation & Foundation** | Requirements SRS, System Architecture Blueprint, Environment Configuration, Base Flask Factory | ✅ **Done** |
 | **Week 2** | **Database Schema & Persistence** | Relational SQLite Schema (`users`, `wallets`, `transactions`), Context Managers, Indexing | ✅ **Done** |
 | **Week 3** | **Cryptography Subsystem** | `Fernet` Key Management, Transaction Note Encryption/Decryption, `bcrypt` Hashing Utilities | ✅ **Done** |
-| **Week 4** | **Authentication & 2FA (TOTP)** | User Registration, Credential Verification, Time-based OTP via `pyotp`, Session Security | ⏳ Planned |
+| **Week 4** | **Authentication & 2FA (TOTP)** | User Registration, Credential Verification, Time-based OTP via `pyotp`, Session Security | ✅ **Done** |
 | **Week 5** | **Wallet Core & Balance Management** | Auto Wallet Provisioning, Balance Inquiries, Fund Loading Service & Unit Tests | ⏳ Planned |
 | **Week 6** | **Peer-to-Peer Transfer Engine** | Atomic Transaction Processing, ACID Double-Entry Ledger, Rollback Verification | ⏳ Planned |
 | **Week 7** | **Presentation Layer & UI** | Jinja2 Templates, Bootstrap 5 Dashboard, Transfer Interfaces, Audit History View | ⏳ Planned |
@@ -92,4 +92,6 @@ secure-digital-wallet/
 - [Security & Cryptography Specification](docs/security.md)
 - [Week 1 Progress Report](docs/week1_progress_report.md)
 - [Week 2 Progress Report](docs/week2_progress_report.md)
+- [Authentication & 2FA Specification](docs/authentication.md)
 - [Week 3 Progress Report](docs/week3_progress_report.md)
+- [Week 4 Progress Report](docs/week4_progress_report.md)
