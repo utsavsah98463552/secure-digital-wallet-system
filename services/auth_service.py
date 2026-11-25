@@ -1,5 +1,7 @@
+import hmac
 import re
 import sqlite3
+import time
 
 import bcrypt
 import pyotp
@@ -140,9 +142,25 @@ class AuthService:
         secret = otp_secret or self.get_otp_secret(user)
         return pyotp.TOTP(secret).provisioning_uri(name=user.username, issuer_name=self.issuer)
 
-    def verify_totp(self, user, code):
-        """Verify a 6-digit RFC 6238 code within +/- `totp_valid_window` time steps."""
+    def verify_totp(self, user, code, for_time=None):
+        """Verify a 6-digit RFC 6238 code within +/- `totp_valid_window` time steps.
+
+        Week 8 hardening: each code can be used only once. The matched time-step is
+        stored in `users.last_otp_step` with a compare-and-set UPDATE, so a code
+        that has already been used (by the user, or by an attacker who saw it) is
+        rejected, even when two requests race.
+        """
         code = (code or '').strip().replace(' ', '')
         if not re.fullmatch(r'\d{6}', code):
             return False
-        return self.get_totp(user).verify(code, valid_window=self.totp_valid_window)
+        totp = self.get_totp(user)
+        now = time.time() if for_time is None else for_time
+        current_step = int(now // totp.interval)
+        for offset in range(-self.totp_valid_window, self.totp_valid_window + 1):
+            step = current_step + offset
+            if hmac.compare_digest(totp.generate_otp(step), code):
+                accepted = self.db.execute_update(
+                    'UPDATE users SET last_otp_step = ? WHERE id = ? AND last_otp_step < ?',
+                    (step, user.id, step))
+                return accepted == 1
+        return False

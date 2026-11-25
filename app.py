@@ -1,3 +1,7 @@
+import logging
+import os
+from logging.handlers import RotatingFileHandler
+
 from flask import Flask, g, jsonify, redirect, render_template, url_for
 from config import config
 from database import Database
@@ -5,10 +9,33 @@ from services.encryption_service import EncryptionService
 from services.auth_service import AuthService
 from services.wallet_service import WalletService
 from services.transaction_service import TransactionService
+from services.login_throttle import LoginThrottle
 from routes import register_routes
 
-VERSION = '0.7.0'
-PHASE = 'Week 7: Presentation Layer & Web Interface'
+VERSION = '1.0.0'
+PHASE = 'Week 8: Security Audit Complete, Release Candidate'
+
+
+
+def configure_security_logging(app):
+    """Week 8: audit trail of authentication and money-movement events.
+
+    Writes to instance/security.log (git-ignored). Tests get a NullHandler so
+    log output does not clutter the test run.
+    """
+    logger = logging.getLogger('security')
+    logger.setLevel(logging.INFO)
+    logger.propagate = False
+    for handler in list(logger.handlers):
+        logger.removeHandler(handler)
+    if app.config.get('TESTING'):
+        logger.addHandler(logging.NullHandler())
+        return
+    os.makedirs(app.instance_path, exist_ok=True)
+    handler = RotatingFileHandler(os.path.join(app.instance_path, 'security.log'),
+                                  maxBytes=1_000_000, backupCount=5, encoding='utf-8')
+    handler.setFormatter(logging.Formatter('%(asctime)s %(levelname)s %(message)s'))
+    logger.addHandler(handler)
 
 
 def create_app(config_name='development', config_overrides=None):
@@ -21,6 +48,8 @@ def create_app(config_name='development', config_overrides=None):
     config[config_name].init_app(app)
     if config_overrides:
         app.config.update(config_overrides)
+
+    configure_security_logging(app)
 
     # Persistence Layer (Week 2)
     db = Database(app.config['DATABASE_PATH'])
@@ -51,7 +80,14 @@ def create_app(config_name='development', config_overrides=None):
         max_note_length=app.config['MAX_NOTE_LENGTH'],
     )
 
-    # Presentation Layer (Week 7)
+    # Brute-force protection (Week 8)
+    app.login_throttle = LoginThrottle(
+        max_attempts=app.config['LOGIN_MAX_ATTEMPTS'],
+        window_seconds=app.config['LOGIN_WINDOW_SECONDS'],
+        lockout_seconds=app.config['LOGIN_LOCKOUT_SECONDS'],
+    )
+
+    # Presentation Layer (Week 7) + security headers (Week 8)
     register_routes(app)
 
     @app.template_filter('money')
@@ -104,7 +140,11 @@ def create_app(config_name='development', config_overrides=None):
             },
             "security": {
                 "session_httponly": app.config['SESSION_COOKIE_HTTPONLY'],
-                "session_lifetime_sec": app.config['PERMANENT_SESSION_LIFETIME']
+                "session_lifetime_sec": app.config['PERMANENT_SESSION_LIFETIME'],
+                "csrf_protection": True,
+                "login_lockout": f"{app.config['LOGIN_MAX_ATTEMPTS']} attempts / "
+                                 f"{app.config['LOGIN_LOCKOUT_SECONDS'] // 60} min",
+                "security_headers": True
             }
         }), 200
 

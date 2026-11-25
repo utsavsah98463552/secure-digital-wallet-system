@@ -1,5 +1,5 @@
 import sqlite3
-from datetime import datetime
+import uuid
 from contextlib import contextmanager
 
 class Database:
@@ -7,14 +7,28 @@ class Database:
 
     def __init__(self, db_path):
         self.db_path = db_path
+        self._uri = False
+        self._anchor = None
+        if db_path == ':memory:':
+            # Week 8 fix: a plain ':memory:' path gives every connection its own
+            # empty database, so tables created in init_db() vanished. A named
+            # shared-cache in-memory DB is shared by all connections, and the
+            # anchor connection keeps it alive for the object's lifetime.
+            self.db_path = f'file:wallet-{uuid.uuid4().hex}?mode=memory&cache=shared'
+            self._uri = True
+            self._anchor = sqlite3.connect(self.db_path, uri=True, check_same_thread=False)
         self.init_db()
+
+    def _connect(self):
+        conn = sqlite3.connect(self.db_path, timeout=10, uri=self._uri)
+        conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA foreign_keys = ON;")
+        return conn
 
     @contextmanager
     def get_connection(self):
         """Context manager for SQLite connections with automatic commit/rollback."""
-        conn = sqlite3.connect(self.db_path)
-        conn.row_factory = sqlite3.Row
-        conn.execute("PRAGMA foreign_keys = ON;")
+        conn = self._connect()
         try:
             yield conn
             conn.commit()
@@ -32,9 +46,7 @@ class Database:
         two concurrent transfers cannot both read a balance and then both debit it.
         Competing writers wait up to `timeout` seconds instead of failing at once.
         """
-        conn = sqlite3.connect(self.db_path, timeout=10)
-        conn.row_factory = sqlite3.Row
-        conn.execute("PRAGMA foreign_keys = ON;")
+        conn = self._connect()
         try:
             conn.execute("BEGIN IMMEDIATE")
             yield conn
@@ -57,6 +69,7 @@ class Database:
                     email TEXT UNIQUE NOT NULL,
                     password_hash TEXT NOT NULL,
                     otp_secret TEXT NOT NULL,
+                    last_otp_step INTEGER NOT NULL DEFAULT 0,
                     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
                 )
             ''')
@@ -93,6 +106,8 @@ class Database:
             # deposits from transfers receive the new column in place.
             self._ensure_column(cursor, 'transactions', 'transaction_type',
                                 "TEXT NOT NULL DEFAULT 'transfer'")
+            # Week 8 migration: last accepted TOTP time-step (replay protection).
+            self._ensure_column(cursor, 'users', 'last_otp_step', 'INTEGER NOT NULL DEFAULT 0')
 
     @staticmethod
     def _ensure_column(cursor, table, column, definition):

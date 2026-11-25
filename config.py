@@ -42,6 +42,11 @@ class Config:
     MAX_TRANSFER_AMOUNT = '5000.00'
     MAX_NOTE_LENGTH = 255
 
+    # Week 8: Brute-force protection
+    LOGIN_MAX_ATTEMPTS = 5
+    LOGIN_WINDOW_SECONDS = 900     # failures counted over 15 minutes
+    LOGIN_LOCKOUT_SECONDS = 900    # 15-minute lockout
+
     @staticmethod
     def init_app(app):
         pass
@@ -78,6 +83,16 @@ class ProductionConfig(Config):
     """Production environment configuration."""
     DEBUG = False
     SESSION_COOKIE_SECURE = True
+
+    @staticmethod
+    def init_app(app):
+        # Week 8 audit fix: refuse to start with auto-generated keys. Random keys
+        # would log every user out and make every encrypted field unreadable
+        # after a restart.
+        missing = [name for name in ('SECRET_KEY', 'ENCRYPTION_KEY') if not os.environ.get(name)]
+        if missing:
+            raise RuntimeError(
+                'Production requires environment variables: ' + ', '.join(missing))
 
 
 config = {

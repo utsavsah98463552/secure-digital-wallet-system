@@ -1,7 +1,11 @@
+import logging
+
 from flask import Blueprint, current_app, flash, g, redirect, render_template, request, url_for
 
 from routes.guards import login_required
 from services.wallet_service import WalletError
+
+security_log = logging.getLogger('security')
 
 wallet_bp = Blueprint('wallet', __name__, url_prefix='/wallet')
 
@@ -27,6 +31,7 @@ def deposit():
         except WalletError as exc:
             flash(str(exc), 'danger')
         else:
+            security_log.info('deposit_ok user_id=%s amount=%s', g.user.id, amount)
             flash(f'Deposit successful. New balance: {new_balance:,.2f}', 'success')
             return redirect(url_for('wallet.dashboard'))
     return render_template('wallet/deposit.html', amount=amount,
